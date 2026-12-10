@@ -44,9 +44,9 @@ jobs:
       run: |
           set -euo pipefail
 
-          apk="$(find . -type f -path '*/build/outputs/*' -name '*.apk' -print -quit)"
+          apk="$(find . -type f -path '*/build/*' -name '*.apk' -print -quit)"
           if [[ -z "$apk" ]]; then
-            echo "No APK found in a Gradle build/outputs directory."
+            echo "No APK found in a Gradle build outputs directory."
             exit 1
           fi
 
