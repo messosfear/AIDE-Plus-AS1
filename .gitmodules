@@ -1,5 +1,5 @@
-[submodule "Submodule/AIDE/AIDE-Plus"]
-	path = Submodule/AIDE/AIDE-Plus
+[submodule "Submodule/AIDE/AIDE-Plue"]
+	path = Submodule/AIDE/AIDE-Plue
 	url = https://github.com/messosfear/AIDE-Plus
 [submodule "Submodule/Termux/AIDE-Termux"]
 	path = Submodule/Termux/AIDE-Termux
