@@ -39,24 +39,8 @@ jobs:
     - name: Build APK for ${{ matrix.flavor }}
       run: ./gradlew app_flavor:${{ matrix.flavor }}:assembleRelease
 
-    - name: Move APK to build/outputs/outapp.apk
-      shell: bash
-      run: |
-          set -euo pipefail
-
-          apk="$(find . -type f -path '*/build/*' -name '*.apk' -print -quit)"
-          if [[ -z "$apk" ]]; then
-            echo "No APK found in a Gradle build outputs directory."
-            exit 1
-          fi
-
-          mkdir -p build/outputs
-          if [[ "$apk" != "build/outputs/aide.apk" ]]; then
-            mv "$apk" build/outputs/aide.apk
-          fi
-          
     - name: Upload  APK
       uses: actions/upload-artifact@v4
       with:
         name: aide.build.apk
-        path: build/outputs/aide.apk
+        path: /home/runner/work/AIDE-Plus-AS1/AIDE-Plus-AS1/.build/app_flavor-default/outputs/apk/release/default-release-unsigned-unzipaligned-unsigned.apk
