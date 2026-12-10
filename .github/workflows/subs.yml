@@ -14,12 +14,13 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          submodules: recursive
+
+      - name: clones repo
+        run: git clone https://github.com/messosfear/AIDE-Plus-AS1
 
       - name: Update submodules to their remote branches
         run: |
+          cd AIDE-Plus-AS1
           git submodule sync --recursive
           git submodule update --init --remote --recursive
 
