@@ -51,12 +51,12 @@ jobs:
           fi
 
           mkdir -p build/outputs
-          if [[ "$apk" != "build/outputs/outapp.apk" ]]; then
-            mv "$apk" build/outputs/outapp.apk
+          if [[ "$apk" != "build/outputs/aide.apk" ]]; then
+            mv "$apk" build/outputs/aide.apk
           fi
           
     - name: Upload  APK
       uses: actions/upload-artifact@v4
       with:
-        name: build.apk
-        path: build/app/outputs/apk/release/aide.apk
+        name: aide.build.apk
+        path: build/outputs/aide.apk
