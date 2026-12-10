@@ -1,50 +1,35 @@
-name: Refresh submodules and open PR
+name: Update submodules
 
 on:
   workflow_dispatch:
-    inputs:
-      repository:
-        description: "Target repository (owner/repo)"
-        required: true
-        type: string
-      base:
-        description: "Target branch for the pull request"
-        required: true
-        type: string
+  schedule:
+    - cron: "0 9 * * 1" # Every Monday at 09:00 UTC
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
 
 jobs:
-  refresh:
+  update:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out target repository
+      - name: Check out repository
         uses: actions/checkout@v6
         with:
-          repository: ${{ inputs.repository }}
-          ref: ${{ inputs.base }}
-          path: repo
-          token: ${{ secrets.REPO_TOKEN }}
-          submodules: recursive
           fetch-depth: 0
+          submodules: recursive
 
-      - name: Refresh submodules
-        working-directory: repo
+      - name: Update submodules to their remote branches
         run: |
           git submodule sync --recursive
           git submodule update --init --remote --recursive
-          git status --short
 
       - name: Create or update pull request
         uses: peter-evans/create-pull-request@v8
         with:
-          path: repo
-          token: ${{ secrets.REPO_TOKEN }}
-          base: ${{ inputs.base }}
           branch: automation/update-submodules
           delete-branch: true
           commit-message: "Update submodules"
           title: "Update submodules"
-          body: "Refresh submodules to their latest commits on their configured remote branches."
+          body: "Update submodules to their latest commits on their configured remote branches."
