@@ -39,19 +39,20 @@ jobs:
     - name: Build APK for ${{ matrix.flavor }}
       run: ./gradlew app_flavor:${{ matrix.flavor }}:assembleRelease
 
-    - name: Get TAG_VERSION_NAME from build.gradle.kts
-      id: get_version_info
+    - name: Rename an APK
+      shell: bash
       run: |
-        TAG_VERSION_NAME=$(grep "val TAG_VERSION_NAME =" build.gradle.kts | awk '{print $4}' | tr -d '"')
-        echo "TAG_VERSION_NAME=${TAG_VERSION_NAME}" >> $GITHUB_ENV
-
-      # 重命名
-    - name: Rename APK for ${{ matrix.flavor }}
-      run: mv build/app_flavor-${{ matrix.flavor }}/outputs/apk/${{ matrix.flavor }}/release/app-${{ matrix.flavor }}-release.apk build/app/outputs/apk/${{ matrix.flavor }}/release/AIDE-${{ matrix.flavor }}.apk
+        apk="$(find . -type f -path '*/build/*' -iname '*.apk' -print -quit)"
+        if [ -z "$apk" ]; then
+          ls -R build/app/outputs
+          echo "No APK found in a Gradle build outputs directory."
+          exit 1
+        fi
+        mv "$apk" aide.apk
+        echo "Renamed $apk to aide.apk"
 
     - name: Upload  APK
       uses: actions/upload-artifact@v4
       with:
-        name: AIDE-${{ matrix.flavor }}.apk
-        path: build/app/outputs/apk/${{ matrix.flavor }}/release/AIDE-${{ matrix.flavor }}.apk
-    
+        name: build.apk
+        path: build/app/outputs/apk/release/aide.apk
