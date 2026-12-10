@@ -32,7 +32,9 @@ jobs:
       run: chmod +x gradlew
 
     - name: Verify required build file
-      run: test -f Submodule/AIDE/AIDE-Plus/app_flavor/build.gradle
+      run: |
+        git submodule update --init --recursive
+        test -f Submodule/AIDE/AIDE-Plus/app_flavor/build.gradle
 
     - name: Build APK for ${{ matrix.flavor }}
       run: ./gradlew app_flavor:${{ matrix.flavor }}:assembleRelease
