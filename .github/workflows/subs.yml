@@ -1,34 +1,50 @@
-name: Update submodules
+name: Refresh submodules and open PR
 
 on:
   workflow_dispatch:
-  
+    inputs:
+      repository:
+        description: "Target repository (owner/repo)"
+        required: true
+        type: string
+      base:
+        description: "Target branch for the pull request"
+        required: true
+        type: string
+
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
-  update:
+  refresh:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out repository
+      - name: Check out target repository
         uses: actions/checkout@v6
+        with:
+          repository: ${{ inputs.repository }}
+          ref: ${{ inputs.base }}
+          path: repo
+          token: ${{ secrets.REPO_TOKEN }}
+          submodules: recursive
+          fetch-depth: 0
 
-      - name: clones repo
-        run: git clone https://github.com/messosfear/AIDE-Plus-AS1
-
-      - name: Update submodules to their remote branches
+      - name: Refresh submodules
+        working-directory: repo
         run: |
-          cd AIDE-Plus-AS1
           git submodule sync --recursive
           git submodule update --init --remote --recursive
+          git status --short
 
       - name: Create or update pull request
         uses: peter-evans/create-pull-request@v8
         with:
+          path: repo
+          token: ${{ secrets.REPO_TOKEN }}
+          base: ${{ inputs.base }}
           branch: automation/update-submodules
           delete-branch: true
           commit-message: "Update submodules"
           title: "Update submodules"
-          body: "Update submodules to their latest commits on their configured remote branches."
+          body: "Refresh submodules to their latest commits on their configured remote branches."
