@@ -39,18 +39,22 @@ jobs:
     - name: Build APK for ${{ matrix.flavor }}
       run: ./gradlew app_flavor:${{ matrix.flavor }}:assembleRelease
 
-    - name: Rename an APK
+    - name: Move APK to build/outputs/outapp.apk
       shell: bash
       run: |
-        apk="$(find . -type f -path '*/build/*' -iname '*.apk' -print -quit)"
-        if [ -z "$apk" ]; then
-          ls -R build/app/outputs
-          echo "No APK found in a Gradle build outputs directory."
-          exit 1
-        fi
-        mv "$apk" aide.apk
-        echo "Renamed $apk to aide.apk"
+          set -euo pipefail
 
+          apk="$(find . -type f -path '*/build/outputs/*' -name '*.apk' -print -quit)"
+          if [[ -z "$apk" ]]; then
+            echo "No APK found in a Gradle build/outputs directory."
+            exit 1
+          fi
+
+          mkdir -p build/outputs
+          if [[ "$apk" != "build/outputs/outapp.apk" ]]; then
+            mv "$apk" build/outputs/outapp.apk
+          fi
+          
     - name: Upload  APK
       uses: actions/upload-artifact@v4
       with:
